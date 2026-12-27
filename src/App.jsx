@@ -66,8 +66,12 @@ export default function App() {
   }, [language]);
 
   const [session, setSession] = useState(undefined);
-  const [demoMode, setDemoMode] = useState(false);
+  const [demoMode, setDemoMode] = useState(() => load('eg-demo', false));
+  useEffect(() => localStorage.setItem('eg-demo', JSON.stringify(demoMode)), [demoMode]);
   const [pending, setPending] = useState(false);
+  const [dbError, setDbError] = useState('');
+  const [checks, setChecks] = useState(() => load('eg3-checks', {}));
+  useEffect(() => localStorage.setItem('eg3-checks', JSON.stringify(checks)), [checks]);
 
   useEffect(() => {
     if (!supabase) {
@@ -78,8 +82,33 @@ export default function App() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  function applyCloud(row) {
+    if (!row) {
+      setBattery(demo.battery);
+      setDevices(demo.devices);
+      setChecks({});
+      return;
+    }
+    if (row.battery?.capacityWh) {
+      setBattery(row.battery);
+    }
+    if (row.devices?.length) {
+      setDevices(row.devices);
+    }
+    setChecks(row.checks ?? {});
+    if (row.language) {
+      chooseLanguage(row.language);
+    }
+    if (row.theme) {
+      setTheme(row.theme);
+    }
+  }
+
   async function logout() {
     await supabase.auth.signOut();
+    setDemoMode(false);
+    setDbError('');
+    setChecks({});
     localStorage.removeItem('eg-owner');
     localStorage.removeItem('eg-synced');
     setBattery(demo.battery);
@@ -124,14 +153,14 @@ export default function App() {
   if (supabase && session === undefined) {
     return null;
   }
-  if (supabase && !session && !demoMode) {
-    return <Login onDemo={() => setDemoMode(true)} />;
+  if (!session && !demoMode) {
+    return <Login onDemo={() => setDemoMode(true)} language={language} onLanguage={chooseLanguage} />;
   }
 
   return (
     <>
       {session && (
-        <CloudSync key={session.user.id} userId={session.user.id} online={online} battery={battery} devices={devices} setBattery={setBattery} setDevices={setDevices} onPending={setPending} />
+        <CloudSync key={session.user.id} userId={session.user.id} online={online} data={{ battery, devices, checks, language, theme }} onLoad={applyCloud} onPending={setPending} onError={setDbError} />
       )}
       <header className="top">
         <a className="brand" href="#/">
@@ -161,18 +190,19 @@ export default function App() {
             <i className="bi bi-circle-half" />
           </button>
           {session && (
-            <button className="btn btn-sm btn-outline-secondary" aria-label={t('Wyloguj')} title={t('Wyloguj')} disabled={pending} onClick={logout}>
+            <button className="btn btn-sm btn-outline-secondary" aria-label={t('Wyloguj')} title={t('Wyloguj')} disabled={pending && !dbError} onClick={logout}>
               <i className="bi bi-box-arrow-right" />
             </button>
           )}
-          {!session && supabase && (
+          {!session && (
             <button className="btn btn-sm btn-info" onClick={() => setDemoMode(false)}>{t('Zaloguj się')}</button>
           )}
         </div>
       </header>
       <main key={page} className="page d-flex flex-column gap-3">
         {page !== '/' && <h1>{t(title)}</h1>}
-        <Page language={language} name={session?.user.email.split('@')[0]} battery={battery} setBattery={setBattery} devices={devices} setDevices={setDevices} />
+        {session && dbError && <div className="alert alert-danger mb-0">{t('Błąd bazy danych')}: {dbError}</div>}
+        <Page language={language} userId={session?.user.id} checks={checks} setChecks={setChecks} name={session?.user.email.split('@')[0]} battery={battery} setBattery={setBattery} devices={devices} setDevices={setDevices} />
       </main>
     </>
   );

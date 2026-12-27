@@ -1,9 +1,6 @@
 import { t } from '../i18n';
-import { useEffect, useState } from 'react';
 const ITEMS = ['Latarka i zapasowe baterie', 'Naładowany powerbank', 'Radio na baterie', 'Zapas wody i żywności', 'Apteczka i potrzebne leki', 'Gotówka', 'Spisane ważne numery (w tym 112)'];
-export default function Emergency() {
-  const [done, setDone] = useState(() => { try { return JSON.parse(localStorage.getItem('eg3-checks')) ?? {}; } catch { return {}; } });
-  useEffect(() => { localStorage.setItem('eg3-checks', JSON.stringify(done)); }, [done]);
+export default function Emergency({ checks: done, setChecks: setDone }) {
   return (
     <>
       <div className="card card-body">

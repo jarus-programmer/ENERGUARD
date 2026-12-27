@@ -1,28 +1,29 @@
 import { useEffect, useState } from 'react';
-import * as demo from '../data/demoData';
 import { supabase } from './supabase';
 
-export default function CloudSync({ userId, online, battery, devices, setBattery, setDevices, onPending }) {
+export default function CloudSync({ userId, online, data, onLoad, onPending, onError }) {
   const [ready, setReady] = useState(false);
+  const snapshot = JSON.stringify(data);
 
   useEffect(() => {
     async function loadData() {
-      const { data: row, error } = await supabase.from('user_data').select('battery, devices').eq('user_id', userId).maybeSingle();
+      const { data: row, error } = await supabase
+        .from('user_state')
+        .select('battery, devices, checks, language, theme')
+        .eq('user_id', userId)
+        .maybeSingle();
       if (error) {
+        onError(error.message);
         return;
       }
       const owner = localStorage.getItem('eg-owner');
-      const local = JSON.stringify({ battery, devices });
-      const unsaved = owner === userId && local !== localStorage.getItem('eg-synced');
-
-      if (row && !unsaved) {
-        setBattery(row.battery);
-        setDevices(row.devices);
+      const unsaved = owner === userId && snapshot !== localStorage.getItem('eg-synced');
+      // dane poprzedniej osoby nie mogą trafić na to konto
+      if (owner && owner !== userId) {
+        onLoad(null);
       }
-      if (!row && owner && owner !== userId) {
-        // nowe konto nie dostaje danych poprzedniej osoby
-        setBattery(demo.battery);
-        setDevices(demo.devices);
+      if (row && !unsaved) {
+        onLoad(row);
       }
       localStorage.setItem('eg-owner', userId);
       setReady(true);
@@ -33,21 +34,22 @@ export default function CloudSync({ userId, online, battery, devices, setBattery
   }, [online, ready]);
 
   useEffect(() => {
-    const snapshot = JSON.stringify({ battery, devices });
     if (!ready || snapshot === localStorage.getItem('eg-synced')) {
       onPending(false);
       return;
     }
     onPending(true);
     const timer = setTimeout(async () => {
-      const { error } = await supabase.from('user_data').upsert({ user_id: userId, battery, devices });
+      const row = { ...data, user_id: userId, updated_at: new Date().toISOString() };
+      const { error } = await supabase.from('user_state').upsert(row);
+      onError(error?.message ?? '');
       if (!error) {
         localStorage.setItem('eg-synced', snapshot);
         onPending(false);
       }
     }, 800);
     return () => clearTimeout(timer);
-  }, [ready, online, battery, devices]);
+  }, [ready, online, snapshot]);
 
   return null;
 }
