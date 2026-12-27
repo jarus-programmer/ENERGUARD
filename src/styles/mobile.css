@@ -1,0 +1,23 @@
+@media (max-width: 767px) {
+  .top { padding: 0.75rem 0.9rem; }
+  .top .menu { position: fixed; left: 0.5rem; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, 1fr); width: auto; border-radius: 24px; box-shadow: 0 6px 24px #0006; }
+  .menu a, .more-button { display: flex; flex-direction: column; min-width: 0; min-height: 54px; padding: 0; border-radius: 18px; font-size: 0.68rem; }
+  .menu i { display: block; font-size: 1.1rem; }
+  .menu .long, .menu a.extra { display: none; }
+  .menu .short { display: block; }
+  .more-button { order: 1; }
+  .menu.open a.extra { display: flex; order: 2; }
+  .page { padding: 0.5rem 0.9rem 10rem; }
+  .card { --bs-card-spacer-x: 1rem; --bs-card-spacer-y: 1rem; }
+  .stat-value { font-size: 1.5rem; }
+  .runtime-row { grid-template-columns: 1fr auto; row-gap: 0.3rem; }
+  .runtime-track { grid-column: 1 / -1; order: 1; }
+  .fab { right: 1rem; bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .form-control, .form-select { font-size: 16px; }
+  .devices th:nth-child(4), .devices td:nth-child(4),
+  .devices th:nth-child(5), .devices td:nth-child(5),
+  .costs th:nth-child(3), .costs td:nth-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

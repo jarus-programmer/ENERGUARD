@@ -1,0 +1,19 @@
+:root {
+  --bg: #f0f1f5; --surface: #ffffff; --surface-2: #f4f5f8; --line: #e1e3ea;
+  --text: #16171b; --muted: #6a6e79; --accent: #1f6bff; --ok: #16844f; --warn: #b26a00;
+}
+[data-bs-theme='dark'] {
+  --bg: #1b1919; --surface: #2a2828; --surface-2: #211f1f; --line: #443f3f;
+  --text: #f5f3f1; --muted: #a5a09d; --accent: #1f6bff; --ok: #46c98b; --warn: #ffa42b;
+}
+:root,
+[data-bs-theme] {
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-secondary-color: var(--muted);
+  --bs-border-color: var(--line);
+  --bs-border-radius: 12px;
+}
+body { font-family: 'Manrope Variable', system-ui, sans-serif; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+h1 { font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -0.015em; }
+h2, h2.h5 { font-size: 1rem; font-weight: 600; }
